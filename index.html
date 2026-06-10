@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контрольна робота: Хімія металів побічних підгруп</title>
+    
+    <!-- Підключення Tailwind CSS, іконок та бібліотеки для зйомки екрану (сертифіката) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Бібліотека html2canvas для 100% надійного збереження сертифіката в обхід блокувань iFrame -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        /* Надійний захист від копіювання */
+        *, *::before, *::after {
+            user-select: none !important;
+            -webkit-user-select: none !important;
+            -moz-user-select: none !important;
+            -ms-user-select: none !important;
+            -webkit-user-drag: none !important;
+        }
+        
+        body {
+            background-color: #06060c;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Оформлення індексів */
+        sub { font-size: 0.65em; bottom: -0.2em; position: relative; line-height: 0; }
+        sup { font-size: 0.65em; top: -0.4em; position: relative; line-height: 0; }
+
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print-app {
+                display: none !important;
+            }
+            #tempPrintArea {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                background: white !important;
+                color: black !important;
+                z-index: 99999 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                display: block !important;
+            }
+            #tempPrintArea #printableCertificate {
+                border: 12px double #1f2937 !important;
+                box-shadow: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                display: block !important;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex items-center justify-center p-4" oncontextmenu="return false;">
+
+    <!-- Світлові ефекти на задньому плані -->
+    <div class="fixed top-[-10%] left-[-10%] w-[60vw] h-[60vh] rounded-full bg-emerald-500/5 blur-[130px] pointer-events-none"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[60vw] h-[60vh] rounded-full bg-cyan-500/5 blur-[130px] pointer-events-none"></div>
+
+    <!-- Модальне вікно сповіщення замість блокованого системного alert() -->
+    <div id="customModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-zinc-900 border border-emerald-500/30 p-8 rounded-3xl max-w-md w-full text-center shadow-2xl">
+            <i class="fa-solid fa-triangle-exclamation text-emerald-400 text-5xl mb-4"></i>
+            <h3 id="modalTitle" class="text-xl font-bold text-white mb-2">Увага!</h3>
+            <p id="modalText" class="text-zinc-400 mb-6 text-sm leading-relaxed"></p>
+            <button onclick="closeModal()" class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold rounded-xl transition uppercase tracking-wider text-sm">Зрозуміло</button>
+        </div>
+    </div>
+
+    <!-- Основний контейнер SPA додатка -->
+    <div class="w-full max-w-4xl bg-zinc-900/95 border border-zinc-800 rounded-3xl shadow-2xl p-6 md:p-10 flex flex-col justify-between min-h-[620px] backdrop-blur-md">
+        
+        <!-- Заголовок інтерфейсу тесту (ховається на першому та останньому слайдах) -->
+        <div id="testHeader" class="hidden flex flex-wrap items-center justify-between border-b border-zinc-800/80 pb-4 mb-6">
+            <div>
+                <div class="text-emerald-400 text-[10px] font-extrabold uppercase tracking-[0.2em] mb-1">Харківський машинобудівний фаховий коледж</div>
+                <div id="progressText" class="text-xl md:text-2xl font-black text-white">Запитання 1 / 30</div>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <div class="text-right">
+                    <div class="text-[9px] text-zinc-500 uppercase font-black tracking-widest">Час на відповідь</div>
+                    <div id="timerDisplay" class="font-mono text-2xl md:text-3xl font-bold text-emerald-400">01:00</div>
+                </div>
+                <div class="w-24 md:w-32 h-2 bg-zinc-950/80 rounded-full overflow-hidden border border-zinc-850">
+                    <div id="timeBar" class="h-full bg-emerald-500 w-full transition-all duration-1000 linear"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Робоча зона додатку -->
+        <div id="contentArea" class="flex-grow flex flex-col justify-center">
+            
+            <!-- Слайд 0: Вхідний екран та авторизація -->
+            <div id="slideStart" class="fade-in text-center flex flex-col justify-center py-4">
+                <span class="text-emerald-400 font-extrabold uppercase tracking-[0.3em] text-xs mb-3">ХМФК | Кафедра загальної хімії та металів</span>
+                <h1 class="text-3xl md:text-5xl font-black text-white mb-4 uppercase leading-tight tracking-tight">
+                    Хімія металів<br><span class="text-emerald-500">побічних підгруп</span>
+                </h1>
+                <p class="text-zinc-400 text-sm md:text-base max-w-2xl mx-auto mb-8 leading-relaxed">
+                    Контрольна робота №4 з дисципліни <strong class="text-zinc-200">"Загальна хімія металів і сплавів"</strong>.<br>
+                    Спеціальність: <strong class="text-zinc-200">131 Прикладна механіка</strong><br>
+                    <span class="text-xs text-zinc-500">(ОПП "Технологія зварювального виробництва та контроль якості зварних конструкцій")</span>
+                </p>
+                
+                <div class="max-w-md mx-auto w-full bg-zinc-950/40 p-6 rounded-2xl border border-zinc-800 mb-8">
+                    <label class="block text-left text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-2">Авторизація студента</label>
+                    <input type="text" id="userName" placeholder="Введіть Прізвище та Ім'я" 
+                           class="w-full bg-zinc-900 border border-zinc-800 focus:border-emerald-500 text-white text-lg rounded-xl px-4 py-3 outline-none text-center transition-all font-bold">
+                    <div class="mt-4 text-left text-[11px] text-zinc-500 flex items-start gap-2">
+                        <i class="fa-solid fa-shield-halved text-emerald-500 mt-0.5"></i>
+                        <span>Час на відповідь — 1 хв на кожне запитання. Повторні спроби заблоковані. Будь-які спроби копіювання чи виходу з фокусу фіксуються системою!</span>
+                    </div>
+                </div>
+                
+                <div>
+                    <button onclick="startTest()" class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black px-12 py-4 rounded-xl text-lg uppercase tracking-wider transition-all duration-150 active:scale-95 shadow-lg shadow-emerald-500/10">
+                        Почати тестування <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Контейнер для рендерингу запитань за допомогою JS -->
+            <div id="questionContainer" class="hidden"></div>
+
+            <!-- Слайд 31: Слайд результату та Сертифікат -->
+            <div id="slideFinal" class="hidden flex-col items-center">
+                <div class="no-print text-center mb-6">
+                    <i class="fa-solid fa-graduation-cap text-emerald-400 text-5xl mb-3"></i>
+                    <h2 class="text-3xl font-extrabold text-white mb-2">Тестування завершено!</h2>
+                    <p class="text-zinc-400 text-sm max-w-md mx-auto mb-4">Ваші знання успішно перевірено. Збережіть сформований нижче сертифікат для надання викладачу.</p>
+                    
+                    <div class="flex justify-center gap-6 text-sm uppercase tracking-wider font-bold text-zinc-500">
+                        <div>Результат: <span id="finalScore" class="text-emerald-400 font-extrabold">0 / 28</span></div>
+                        <div>Час виконання: <span id="finalTime" class="text-cyan-400 font-mono font-extrabold">00:00</span></div>
+                    </div>
+                </div>
+
+                <!-- Обертка для збереження/друку -->
+                <div id="printWrapper" class="w-full flex justify-center">
+                    <div id="printableCertificate" class="bg-white text-zinc-900 p-8 md:p-12 rounded-sm border-[14px] border-double border-zinc-800 w-full max-w-[800px] shadow-2xl relative">
+                        <div class="border border-zinc-300 p-6 md:p-10 flex flex-col justify-between min-h-[440px]">
+                            
+                            <div class="text-center">
+                                <h3 class="text-base font-extrabold text-zinc-800 uppercase tracking-tighter">Харківський машинобудівний фаховий коледж</h3>
+                                <p class="text-[9px] font-bold text-zinc-500 uppercase tracking-widest mt-1">Циклова комісія механічних дисциплін</p>
+                                <div class="w-16 h-0.5 bg-emerald-600 mx-auto mt-3"></div>
+                            </div>
+
+                            <div class="text-center my-6">
+                                <p class="italic text-zinc-500 text-xs mb-2">Цей документ підтверджує, що здобувач освіти</p>
+                                <h2 id="certName" class="text-3xl font-black text-black border-b-2 border-zinc-900 inline-block px-8 pb-1 uppercase tracking-wide">Іванов Іван</h2>
+                                <p class="mt-4 text-zinc-700 leading-relaxed font-semibold text-sm">
+                                    успішно склав(ла) контроль знань з модуля №4 на тему:<br>
+                                    <span class="text-lg text-zinc-950 font-black uppercase">"Хімія металів побічних підгруп"</span><br>
+                                    з навчальної дисципліни "Загальна хімія металів і сплавів"
+                                </p>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row justify-between items-center sm:items-end text-xs gap-4 border-t border-zinc-100 pt-6">
+                                <div class="text-center sm:text-left">
+                                    <p class="text-zinc-400 text-[9px] uppercase font-bold tracking-widest">Спеціальність</p>
+                                    <p class="font-bold">131 Прикладна механіка</p>
+                                    <p class="text-zinc-500 text-[10px]">ОПП "Технологія зварювального виробництва..."</p>
+                                </div>
+                                <div class="text-center px-6 py-2.5 bg-zinc-100 rounded-lg">
+                                    <p class="text-[9px] font-bold text-zinc-400 uppercase">Підсумковий бал</p>
+                                    <p id="certResult" class="text-2xl font-black text-emerald-700">0 / 28</p>
+                                </div>
+                                <div class="text-center sm:text-right">
+                                    <p class="text-zinc-400 text-[9px] uppercase font-bold tracking-widest">Дата видачі</p>
+                                    <p id="certDate" class="font-bold">10.06.2026</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Кнопки керування -->
+                <div class="no-print mt-8 flex flex-col items-center gap-4">
+                    <div class="flex flex-wrap gap-4 justify-center">
+                        <!-- Найнадійніший варіант у iFrame: Скачування зображення PNG -->
+                        <button id="downloadPngBtn" onclick="downloadCertificateAsImage()" class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold px-8 py-4 rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-500/15">
+                            <i class="fa-solid fa-file-image"></i> Завантажити Сертифікат (Зображення PNG)
+                        </button>
+                        
+                        <!-- Альтернативний варіант друку -->
+                        <button onclick="printCertificate()" class="bg-zinc-800 hover:bg-zinc-750 text-white font-bold px-8 py-4 rounded-xl transition flex items-center gap-2">
+                            <i class="fa-solid fa-print"></i> Друкувати / Зберегти як PDF
+                        </button>
+                    </div>
+                    
+                    <div class="bg-zinc-950/60 border border-zinc-850 p-4 rounded-2xl max-w-md text-center text-xs text-zinc-400 leading-relaxed">
+                        <span class="text-emerald-400 font-bold"><i class="fa-solid fa-circle-info mr-1"></i> Рекомендація:</span><br>
+                        Натисніть зелену кнопку <strong class="text-emerald-400">"Завантажити Сертифікат"</strong>. Файл завантажиться автоматично на ваш телефон чи комп'ютер. Саме це зображення прикріпіть у Google Клас.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Нижній підвал додатка -->
+        <div id="testFooter" class="mt-8 pt-4 border-t border-zinc-800/50 flex justify-between items-center text-[9px] text-zinc-600 uppercase tracking-widest font-bold">
+            <div>ХМФК &copy; 2026 | Спеціальність 131</div>
+            <div class="flex gap-4">
+                <span class="text-emerald-900/50"><i class="fa-solid fa-shield-halved mr-1"></i> Захищений режим</span>
+                <span>Зварювальне виробництво</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // База даних з 30 запитань з правильно налаштованими індексами та перемішаними Match-варіантами
+        const questions = [
+            // SC (0.6 балів, 1-15)
+            { type:'sc', q:'Який d-метал має найвищу температуру плавлення, що робить його незамінним для неплавких електродів?', options:['W','Cr','Ti','Mo'], correct:'W', pts:0.6 },
+            { type:'sc', q:'Вкажіть електронну конфігурацію атома хрому (Cr):', options:['3d<sup>5</sup>4s<sup>1</sup>','3d<sup>4</sup>4s<sup>2</sup>','3d<sup>6</sup>4s<sup>0</sup>','3d<sup>3</sup>4s<sup>2</sup>'], correct:'3d<sup>5</sup>4s<sup>1</sup>', pts:0.6 },
+            { type:'sc', q:'Який елемент забезпечує пасивацію та високу корозійну стійкість нержавіючої сталі?', options:['Cr','Ni','Cu','Zn'], correct:'Cr', pts:0.6 },
+            { type:'sc', q:'Формула залізної окалини, що утворюється на поверхні шва під час зварювання гарячим металом:', options:['Fe<sub>3</sub>O<sub>4</sub>','FeO','Fe<sub>2</sub>O<sub>3</sub>','FeS'], correct:'Fe<sub>3</sub>O<sub>4</sub>', pts:0.6 },
+            { type:'sc', q:'Вкажіть колір характерного драглистого осаду Cu(OH)<sub>2</sub>:', options:['Блакитний','Червоно-бурий','Зелений','Білий'], correct:'Блакитний', pts:0.6 },
+            { type:'sc', q:'Який метал побічної підгрупи називають "крилатим" за його надвисоку питому міцність у космічних сплавах?', options:['Ti','Cr','W','V'], correct:'Ti', pts:0.6 },
+            { type:'sc', q:'Вкажіть ступінь окиснення хрому в сполуці K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>:', options:['+6','+3','+2','+7'], correct:'+6', pts:0.6 },
+            { type:'sc', q:'Який метал побічної підгрупи перебуває в рідкому стані за нормальних умов?', options:['Hg','Cd','Zn','Ag'], correct:'Hg', pts:0.6 },
+            { type:'sc', q:'Який d-метал виявляє найвищу електричну та теплову провідність серед усіх металів?', options:['Ag','Cu','Au','Al'], correct:'Ag', pts:0.6 },
+            { type:'sc', q:'Формула титанового білила, яке використовують як пігмент у покриттях електродів:', options:['TiO<sub>2</sub>','Ti<sub>2</sub>O<sub>3</sub>','TiO','TiC'], correct:'TiO<sub>2</sub>', pts:0.6 },
+            { type:'sc', q:'Який елемент утворює природне сімейство "тріаду заліза" разом із кобальтом (Co) та нікелем (Ni)?', options:['Fe','Mn','Cr','V'], correct:'Fe', pts:0.6 },
+            { type:'sc', q:'Яка сполука міді утворюється на розпеченому металі у вигляді червоного нальоту (закис міді)?', options:['Cu<sub>2</sub>O','CuO','CuS','CuCl<sub>2</sub>'], correct:'Cu<sub>2</sub>O', pts:0.6 },
+            { type:'sc', q:'Легування яким металом забезпечує сталі високу червоностійкість та міцність інструментів?', options:['W','Zn','Ag','Hg'], correct:'W', pts:0.6 },
+            { type:'sc', q:'Який метал побічної підгрупи найчастіше наносять на сталеві листи як захисне антикорозійне покриття?', options:['Zn','Cu','Ni','Cr'], correct:'Zn', pts:0.6 },
+            { type:'sc', q:'Вкажіть найсильніший окисник серед сполук мангану:', options:['KMnO<sub>4</sub>','MnO<sub>2</sub>','MnSO<sub>4</sub>','Mn(OH)<sub>2</sub>'], correct:'KMnO<sub>4</sub>', pts:0.6 },
+
+            // MC (1.1 балів, 16-25)
+            { type:'mc', q:'Оберіть благородні метали платинової групи:', options:['Pt','Pd','Os','Zn'], correct:['Pt','Pd','Os'], pts:1.1 },
+            { type:'mc', q:'Які d-метали пасивуються під дією холодної концентрованої нітратної кислоти (HNO<sub>3</sub>)?', options:['Fe','Cr','Al','Cu'], correct:['Fe','Cr','Al'], pts:1.1 },
+            { type:'mc', q:'Які два елементи є головними складовими частинами класичної латуні?', options:['Cu','Zn','Sn','Pb'], correct:['Cu','Zn'], pts:1.1 },
+            { type:'mc', q:'Вкажіть амфотерні оксиди d-металів серед наведених:', options:['Cr<sub>2</sub>O<sub>3</sub>','ZnO','FeO','MnO'], correct:['Cr<sub>2</sub>O<sub>3</sub>','ZnO'], pts:1.1 },
+            { type:'mc', q:'Які елементи відносяться до класичної групи "монетних" металів?', options:['Cu','Ag','Au','Fe'], correct:['Cu','Ag','Au'], pts:1.1 },
+            { type:'mc', q:'Оберіть виражені феромагнітні метали серед перехідних елементів:', options:['Fe','Co','Ni','Ti'], correct:['Fe','Co','Ni'], pts:1.1 },
+            { type:'mc', q:'Які ступені окиснення є найбільш стійкими та характерними для Мангану?', options:['+2','+4','+7','+1'], correct:['+2','+4','+7'], pts:1.1 },
+            { type:'mc', q:'Які сполуки заліза зазвичай утворюють основу сухої іржі?', options:['Fe(OH)<sub>3</sub>','FeO(OH)','Fe<sub>3</sub>O<sub>4</sub>','FeCl<sub>3</sub>'], correct:['Fe(OH)<sub>3</sub>','FeO(OH)'], pts:1.1 },
+            { type:'mc', q:'Які метали використовуються для легування корозійностійких зварних швів?', options:['Cr','Ni','Mo','Hg'], correct:['Cr','Ni','Mo'], pts:1.1 },
+            { type:'mc', q:'Оберіть токсичні важкі d-метали, виділення оксидів яких контролюється під час зварювальних робіт:', options:['Cd','Hg','Ni','Fe'], correct:['Cd','Hg','Ni'], pts:1.1 },
+
+            // Match (1.6 балів, 26-30) - ПРАВИЛЬНІ ВІДПОВІДІ ШАФЛЬОВАНІ
+            { 
+                type:'match', q:'Встановіть відповідність між рудою/мінералом та металом, що є його головною частиною:', 
+                left:['1. Пирит (FeS<sub>2</sub>)','2. Рутил (TiO<sub>2</sub>)','3. Малахіт (Cu<sub>2</sub>CO<sub>3</sub>(OH)<sub>2</sub>)','4. Вольфраміт'], 
+                right:['А. Титан (Ti)','Б. Вольфрам (W)','В. Залізо (Fe)','Г. Мідь (Cu)'], 
+                map:{0:2, 1:0, 2:3, 3:1}, pts:1.6 
+            },
+            { 
+                type:'match', q:'Встановіть відповідність між формулою гідроксиду d-металa та кольором його осаду:', 
+                left:['1. Cu(OH)<sub>2</sub>','2. Fe(OH)<sub>3</sub>','3. Cr(OH)<sub>3</sub>','4. Ni(OH)<sub>2</sub>'], 
+                right:['А. Сіро-зелений','Б. Світло-зелений','В. Блакитний','Г. Червоно-бурий'], 
+                map:{0:2, 1:3, 2:0, 3:1}, pts:1.6 
+            },
+            { 
+                type:'match', q:'Встановіть відповідність між легуючим елементом та його основним впливом на зварний шов:', 
+                left:['1. Хром (Cr)','2. Вольфрам (W)','3. Нікель (Ni)','4. Манган (Mn)'], 
+                right:['А. Десульфурація (видалення сірки)','Б. Підвищення корозійної стійкості','В. Збільшення твердості та червоностійкості','Г. Покращення пластичності та ударної в’язкості'], 
+                map:{0:1, 1:2, 2:3, 3:0}, pts:1.6 
+            },
+            { 
+                type:'match', q:'Встановіть відповідність між формулою сполуки d-металa та її тривіальною технічною назвою:', 
+                left:['1. KMnO<sub>4</sub>','2. K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>','3. K<sub>4</sub>[Fe(CN)<sub>6</sub>]','4. CuSO<sub>4</sub> &bull; 5H<sub>2</sub>O'], 
+                right:['А. Жовта кров’яна сіль','Б. Дихромат калію (хромпік)','В. Мідний купорос','Г. Перманганат калію (марганцівка)'], 
+                map:{0:3, 1:1, 2:0, 3:2}, pts:1.6 
+            },
+            { 
+                type:'match', q:'Встановіть відповідність між перехідним d-металом та його групою у періодичній системі:', 
+                left:['1. Залізо (Fe)','2. Мідь (Cu)','3. Цинк (Zn)','4. Хром (Cr)'], 
+                right:['А. Побічна підгрупа II групи (II B)','Б. Побічна підгрупа I групи (I B)','В. Побічна підгрупа VIII групи (VIII B)','Г. Побічна підгрупа VI групи (VI B)'], 
+                map:{0:2, 1:1, 2:0, 3:3}, pts:1.6 
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let userAnswers = {};
+        let timer;
+        let timeRemaining = 60;
+        let startTime;
+        let focusViolations = 0;
+
+        // Показ кастомного вікна повідомлень
+        function showModal(title, text) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalText').innerText = text;
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        function startTest() {
+            const nameInput = document.getElementById('userName');
+            const name = nameInput ? nameInput.value.trim() : '';
+            if (name.length < 3) {
+                showModal('Помилка авторизації', 'Будь ласка, введіть Ваше повне Прізвище та Ім’я (мінімум 3 символи).');
+                return;
+            }
+            
+            // Зміна екранів
+            document.getElementById('slideStart').classList.add('hidden');
+            document.getElementById('testHeader').classList.remove('hidden');
+            document.getElementById('questionContainer').classList.remove('hidden');
+            
+            document.getElementById('certName').innerText = name;
+            
+            startTime = new Date();
+            renderQuestion();
+
+            // Активуємо захист фокусу сторінки від списування
+            window.addEventListener('blur', handleTabLeave);
+        }
+
+        function handleTabLeave() {
+            focusViolations++;
+            showModal('Контроль ШІ та списування', 'Зафіксовано згортання вікна або зміну вкладки! Будь-яка активність поза тестом суворо заборонена та логується викладачеві.');
+        }
+
+        function renderQuestion() {
+            clearInterval(timer);
+            const q = questions[currentIdx];
+            const container = document.getElementById('questionContainer');
+            
+            document.getElementById('progressText').innerText = `Запитання ${currentIdx + 1} / 30`;
+            
+            let html = `
+                <div class="fade-in flex flex-col justify-between h-full min-h-[400px]">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-white mb-6 leading-snug">
+                            <span class="text-emerald-400">Запитання ${currentIdx + 1}.</span> ${q.q}
+                        </h2>
+            `;
+            
+            if (q.type === 'sc') {
+                html += `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">`;
+                q.options.forEach(opt => {
+                    const isActive = userAnswers[currentIdx] === opt ? 'active border-emerald-500 bg-emerald-500/10' : 'border-zinc-800';
+                    html += `
+                        <button onclick="selectSC('${opt.replace(/'/g, "\\'")}', this)" 
+                                class="opt-btn ${isActive} w-full text-left bg-zinc-950/60 border-2 p-5 rounded-2xl text-lg text-zinc-300 hover:border-emerald-500 transition-all font-semibold flex items-center justify-between">
+                            <span>${opt}</span>
+                            <div class="w-5 h-5 rounded-full border border-zinc-700 flex items-center justify-center text-xs"></div>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            } else if (q.type === 'mc') {
+                html += `
+                    <p class="text-zinc-500 text-xs mb-3 uppercase tracking-widest font-bold"><i class="fa-solid fa-list-check text-cyan-400 mr-1.5"></i> Оберіть декілька правильних варіантів:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                `;
+                q.options.forEach(opt => {
+                    const isSelected = userAnswers[currentIdx] && userAnswers[currentIdx].includes(opt);
+                    const isActive = isSelected ? 'active border-cyan-500 bg-cyan-500/10' : 'border-zinc-800';
+                    html += `
+                        <button onclick="toggleMC('${opt.replace(/'/g, "\\'")}', this)" 
+                                class="opt-btn ${isActive} w-full text-left bg-zinc-950/60 border-2 p-5 rounded-2xl text-lg text-zinc-300 hover:border-cyan-500 transition-all font-semibold flex items-center justify-between">
+                            <span>${opt}</span>
+                            <div class="w-5 h-5 rounded border border-zinc-700 flex items-center justify-center text-xs"></div>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            } else if (q.type === 'match') {
+                html += `
+                    <p class="text-zinc-500 text-xs mb-4 uppercase tracking-widest font-bold"><i class="fa-solid fa-arrows-spin text-emerald-400 mr-1.5"></i> Встановіть правильну відповідність для кожної позиції:</p>
+                    <div class="space-y-3">
+                `;
+                q.left.forEach((l, i) => {
+                    const currentVal = (userAnswers[currentIdx] && userAnswers[currentIdx][i] !== undefined) ? userAnswers[currentIdx][i] : '';
+                    html += `
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between bg-zinc-950/40 p-4 rounded-2xl border border-zinc-850 gap-4">
+                            <span class="text-white font-semibold text-base">${l}</span>
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-right-long text-zinc-700 hidden sm:block"></i>
+                                <select onchange="saveMatch(${i}, this.value)" class="bg-zinc-900 text-emerald-400 p-3 rounded-xl border border-zinc-800 focus:border-emerald-500 outline-none w-full sm:w-64 font-bold text-sm">
+                                    <option value="">Оберіть пару...</option>
+                                    ${q.right.map((r, ri) => {
+                                        const selectedAttr = currentVal === ri ? 'selected' : '';
+                                        return `<option value="${ri}" ${selectedAttr}>${r}</option>`;
+                                    }).join('')}
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+            
+            html += `
+                </div>
+                <div class="mt-8 pt-6 border-t border-zinc-900/40 flex justify-end">
+                    <button onclick="next()" class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black px-10 py-4 rounded-xl uppercase tracking-wider transition-all duration-150 active:scale-95 flex items-center gap-3 text-base shadow-lg shadow-emerald-500/10">
+                        <span>${currentIdx === questions.length - 1 ? 'Завершити тест' : 'Наступне'}</span>
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+            </div>`;
+            
+            container.innerHTML = html;
+            startTimer();
+        }
+
+        function startTimer() {
+            timeRemaining = 60;
+            updateTimerUI();
+            timer = setInterval(() => {
+                timeRemaining--;
+                updateTimerUI();
+                if (timeRemaining <= 0) {
+                    clearInterval(timer);
+                    next();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            document.getElementById('timerDisplay').innerText = `00:${timeRemaining.toString().padStart(2, '0')}`;
+            document.getElementById('timeBar').style.width = `${(timeRemaining/60)*100}%`;
+            if (timeRemaining < 15) {
+                document.getElementById('timerDisplay').className = "font-mono text-2xl md:text-3xl font-bold text-red-500 animate-pulse";
+                document.getElementById('timeBar').className = "h-full bg-red-600 w-full transition-all duration-1000 linear";
+            } else {
+                document.getElementById('timerDisplay').className = "font-mono text-2xl md:text-3xl font-bold text-emerald-400";
+                document.getElementById('timeBar').className = "h-full bg-emerald-500 w-full transition-all duration-1000 linear";
+            }
+        }
+
+        function selectSC(val, btn) {
+            const buttons = btn.parentElement.querySelectorAll('.opt-btn');
+            buttons.forEach(b => {
+                b.classList.remove('active', 'border-emerald-500', 'bg-emerald-500/10');
+                b.classList.add('border-zinc-800');
+                const dot = b.querySelector('div');
+                if (dot) {
+                    dot.className = "w-5 h-5 rounded-full border border-zinc-700 flex items-center justify-center text-xs";
+                    dot.innerHTML = "";
+                }
+            });
+            
+            btn.classList.add('active', 'border-emerald-500', 'bg-emerald-500/10');
+            btn.classList.remove('border-zinc-800');
+            const dot = btn.querySelector('div');
+            if (dot) {
+                dot.className = "w-5 h-5 rounded-full border-2 border-emerald-400 bg-emerald-500 flex items-center justify-center text-xs text-zinc-950";
+                dot.innerHTML = '<i class="fa-solid fa-check"></i>';
+            }
+            
+            userAnswers[currentIdx] = val;
+        }
+
+        function toggleMC(val, btn) {
+            if (!userAnswers[currentIdx]) userAnswers[currentIdx] = [];
+            const idx = userAnswers[currentIdx].indexOf(val);
+            const dot = btn.querySelector('div');
+            
+            if (idx > -1) {
+                userAnswers[currentIdx].splice(idx, 1);
+                btn.classList.remove('active', 'border-cyan-500', 'bg-cyan-500/10');
+                btn.classList.add('border-zinc-800');
+                if (dot) {
+                    dot.className = "w-5 h-5 rounded border border-zinc-700 flex items-center justify-center text-xs";
+                    dot.innerHTML = "";
+                }
+            } else {
+                userAnswers[currentIdx].push(val);
+                btn.classList.add('active', 'border-cyan-500', 'bg-cyan-500/10');
+                btn.classList.remove('border-zinc-800');
+                if (dot) {
+                    dot.className = "w-5 h-5 rounded border-2 border-cyan-400 bg-cyan-50 flex items-center justify-center text-xs text-zinc-950";
+                    dot.innerHTML = '<i class="fa-solid fa-check"></i>';
+                }
+            }
+        }
+
+        function saveMatch(leftIdx, rightVal) {
+            if (!userAnswers[currentIdx]) userAnswers[currentIdx] = {};
+            if (rightVal === "") {
+                delete userAnswers[currentIdx][leftIdx];
+            } else {
+                userAnswers[currentIdx][leftIdx] = parseInt(rightVal);
+            }
+        }
+
+        function next() {
+            calculatePoints(currentIdx);
+            currentIdx++;
+            if (currentIdx < questions.length) {
+                renderQuestion();
+            } else {
+                finishTest();
+            }
+        }
+
+        function calculatePoints(idx) {
+            const q = questions[idx];
+            const ans = userAnswers[idx];
+            if (!ans) return;
+
+            if (q.type === 'sc' && ans === q.correct) {
+                score += q.pts;
+            } else if (q.type === 'mc' && Array.isArray(ans)) {
+                const isCorrect = ans.length === q.correct.length && ans.every(v => q.correct.includes(v));
+                if (isCorrect) score += q.pts;
+            } else if (q.type === 'match' && typeof ans === 'object') {
+                let matchedPairs = 0;
+                Object.keys(q.map).forEach(li => {
+                    if (ans[li] !== undefined && ans[li] === q.map[li]) {
+                        matchedPairs++;
+                    }
+                });
+                score += (matchedPairs * 0.4);
+            }
+        }
+
+        function finishTest() {
+            clearInterval(timer);
+            window.removeEventListener('blur', handleTabLeave);
+            
+            document.getElementById('testHeader').classList.add('hidden');
+            document.getElementById('questionContainer').classList.add('hidden');
+            document.getElementById('slideFinal').classList.remove('hidden');
+            
+            const totalScore = score.toFixed(1).replace('.0', '');
+            const diff = Math.floor((new Date() - startTime) / 1000);
+            const m = Math.floor(diff / 60);
+            const s = diff % 60;
+
+            document.getElementById('finalScore').innerText = `${totalScore} / 28`;
+            document.getElementById('certResult').innerText = `${totalScore} / 28`;
+            document.getElementById('finalTime').innerText = `${m}:${s.toString().padStart(2, '0')}`;
+            document.getElementById('certDate').innerText = new Date().toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        // 100% НАДІЙНЕ ЗБЕРЕЖЕННЯ В ОБХІД БЛОКУВАННЯ IFRAME
+        function downloadCertificateAsImage() {
+            const certElement = document.getElementById('printableCertificate');
+            if (!certElement) return;
+
+            // Візуальний зворотний зв'язок (анімація завантаження на кнопці)
+            const downloadBtn = document.getElementById('downloadPngBtn');
+            const originalText = downloadBtn.innerHTML;
+            downloadBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Створення файлу...';
+            downloadBtn.disabled = true;
+
+            // Рендеримо сертифікат у Canvas
+            html2canvas(certElement, {
+                scale: 2, // Підвищена якість зображення для друку та чіткості тексту
+                useCORS: true, // Дозвіл на використання крос-доменних ресурсів (наприклад, шрифтів)
+                backgroundColor: '#ffffff' // Сертифікат завжди має біле тло
+            }).then(canvas => {
+                // Перетворюємо Canvas на зображення PNG
+                const imgData = canvas.toDataURL('image/png');
+                
+                // Створюємо та ініціюємо посилання для миттєвого завантаження файлу
+                const downloadLink = document.createElement('a');
+                const studentName = document.getElementById('certName').innerText.trim().replace(/\s+/g, '_');
+                downloadLink.download = `Сертифікат_${studentName}_Хімія_Металів.png`;
+                downloadLink.href = imgData;
+                
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+
+                // Повертаємо стан кнопки
+                downloadBtn.innerHTML = originalText;
+                downloadBtn.disabled = false;
+            }).catch(error => {
+                console.error("Помилка генерації сертифікату:", error);
+                showModal('Помилка', 'Не вдалося зберегти сертифікат автоматично. Зробіть, будь ласка, скріншот екрану з сертифікатом.');
+                downloadBtn.innerHTML = originalText;
+                downloadBtn.disabled = false;
+            });
+        }
+
+        // Альтернативний класичний друк
+        function printCertificate() {
+            const certElement = document.getElementById('printableCertificate');
+            if (!certElement) return;
+
+            const tempPrintArea = document.createElement('div');
+            tempPrintArea.id = 'tempPrintArea';
+            tempPrintArea.innerHTML = certElement.outerHTML;
+            document.body.appendChild(tempPrintArea);
+
+            const mainApp = document.querySelector('div.w-full.max-w-4xl');
+            if (mainApp) mainApp.classList.add('no-print-app');
+
+            window.print();
+
+            if (mainApp) mainApp.classList.remove('no-print-app');
+            document.body.removeChild(tempPrintArea);
+        }
+
+        // Захист клавіш копіювання
+        window.addEventListener('keydown', e => {
+            if (e.ctrlKey && (e.key === 'c' || e.key === 'v' || e.key === 'u' || e.key === 's' || e.key === 'a')) {
+                e.preventDefault();
+                showModal('Попередження', 'Будь-яке копіювання під час контрольної роботи заблоковано!');
+            }
+        });
+    </script>
+</body>
+</html>
